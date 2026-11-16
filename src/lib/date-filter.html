@@ -1,46 +1,46 @@
 <div class="d-inline-flex">
   <div class="d-block">
-    <button type="button" style="box-shadow: none; margin-top: 2px" mat-raised-button class="menuTrigger" [matMenuTriggerFor]="periodos_menu" [disabled]="loading || disabled">
+    <button type="button" style="box-shadow: none; margin-top: 2px" mat-raised-button class="menuTrigger" [matMenuTriggerFor]="periodos_menu" [disabled]="loading() || disabled()">
       <span class="menu-trigger-label">
-        @if (loading) {
+        @if (loading()) {
           <span class="ml-1 fa-1x">
             <i class="fas fa-circle-notch fa-spin"></i>
           </span>
         }
         {{'PERIODO' | translate}} <i class="fa fa-angle-down fa-xs"></i>
       </span>
-      @if (filtroPeriodo?.id != null && filtroPeriodo?.id != PERIODO_INTERVALO) {
-        <span class="selected-period-label text-muted">{{filtroPeriodo?.label | translate}}</span>
+      @if (filtroPeriodo()?.id != null && filtroPeriodo()?.id != PERIODO_INTERVALO) {
+        <span class="selected-period-label text-muted">{{filtroPeriodo()?.label | translate}}</span>
       }
-      @if (filtroPeriodo?.id != null && filtroPeriodo?.id === PERIODO_INTERVALO) {
-        <span class="selected-period-label text-muted">{{labelDataMaximaPossivel | translate }}</span>
+      @if (filtroPeriodo()?.id != null && filtroPeriodo()?.id === PERIODO_INTERVALO) {
+        <span class="selected-period-label text-muted">{{labelDataMaximaPossivel() | translate }}</span>
       }
     </button>
   </div>
 
-  @if (filtroPeriodo?.id === PERIODO_INTERVALO) {
-    <div style="width: 180px; margin-bottom: -18px; margin-top: 5px;">
-      <lib-control-material-date-time label="{{'FILTRO_DE' | translate}} (>=)"
-        [disabled]="loading || disabled" [showTime]="false" [smaller]="true" (selectDate)="selecionarDataInicio($event)"
-        [minDate]="minDateInicio" [maxDate]="maxDateInicio">
-        <input [(ngModel)]="formGroup.get('dataInicio').value" />
-      </lib-control-material-date-time>
-    </div>
-  }
+  @if (filtroPeriodo()?.id === PERIODO_INTERVALO) {
+    <div [formGroup]="formGroup" style="display: contents;">
+      <div style="width: 180px; margin-bottom: -18px; margin-top: 5px;">
+        <lib-control-material-date-time label="{{'FILTRO_DE' | translate}} (>=)"
+          [disabled]="loading() || disabled()" [showTime]="false" [smaller]="true" (selectDate)="selecionarDataInicio($event)"
+          [minDate]="minDateInicio()" [maxDate]="maxDateInicio()">
+          <input formControlName="dataInicio" />
+        </lib-control-material-date-time>
+      </div>
 
-  @if (filtroPeriodo?.id === PERIODO_INTERVALO) {
-    <div style="width: 180px; margin-left: 10px; margin-bottom: -18px; margin-top: 5px;">
-      <lib-control-material-date-time label="{{'FILTRO_ATE' | translate}} (&lt;)"
-        [disabled]="loading || disabled" [showTime]="false" [smaller]="true" (selectDate)="selecionarDataFim($event)"
-        [minDate]="minDateFim" [maxDate]="maxDateFim">
-        <input [(ngModel)]="formGroup.get('dataFim').value" />
-      </lib-control-material-date-time>
+      <div style="width: 180px; margin-left: 10px; margin-bottom: -18px; margin-top: 5px;">
+        <lib-control-material-date-time label="{{'FILTRO_ATE' | translate}} (&lt;)"
+          [disabled]="loading() || disabled()" [showTime]="false" [smaller]="true" (selectDate)="selecionarDataFim($event)"
+          [minDate]="minDateFim()" [maxDate]="maxDateFim()">
+          <input formControlName="dataFim" />
+        </lib-control-material-date-time>
+      </div>
     </div>
   }
 </div>
 <mat-menu #periodos_menu="matMenu">
   <mat-selection-list #selectable>
-    @for (periodo of filtroPeriodos; track periodo.id) {
+    @for (periodo of filtroPeriodos(); track periodo.id) {
       <mat-list-option togglePosition="before" [selected]="periodo.selected" [value]="periodo"
         (click)="selectPeriodo(periodo, periodo.selected)">
         <span style="font-size: .8rem;">
